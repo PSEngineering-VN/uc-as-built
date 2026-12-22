@@ -16,6 +16,40 @@ MAX_ROWS = 500
 # original export.
 MAX_COLS = 40
 
+# Column headers (matched case-insensitively, as a substring) whose values
+# are credentials/secrets and must never appear in the as-built document.
+# The column itself is still shown so the reader knows the setting exists;
+# only the cell value is replaced with REDACTED_VALUE.
+SENSITIVE_COLUMN_KEYWORDS = [
+    "password",
+    "credential",
+    "secret",
+    "pin",
+    "auth string",
+    "authentication string",
+    "shared secret",
+    "community string",
+    "passphrase",
+]
+REDACTED_VALUE = "\u2022\u2022\u2022\u2022\u2022\u2022 (redacted)"
+
+
+def _redact_sensitive_columns(header: list[str], data_rows: list[list[str]]) -> list[list[str]]:
+    sensitive_idx = {
+        i for i, col in enumerate(header)
+        if any(kw in col.strip().lower() for kw in SENSITIVE_COLUMN_KEYWORDS)
+    }
+    if not sensitive_idx:
+        return data_rows
+    redacted_rows = []
+    for row in data_rows:
+        new_row = list(row)
+        for i in sensitive_idx:
+            if i < len(new_row) and new_row[i].strip():
+                new_row[i] = REDACTED_VALUE
+        redacted_rows.append(new_row)
+    return redacted_rows
+
 
 def _read_csv_text(fileobj) -> tuple[list[str], list[list[str]]]:
     raw = fileobj.read()
@@ -89,6 +123,7 @@ def parse_tar(fileobj) -> dict:
             }
         else:
             header, data_rows = _read_csv_text(f)
+            data_rows = _redact_sensitive_columns(header, data_rows)
             truncated_count = None
             if len(data_rows) > MAX_ROWS:
                 truncated_count = len(data_rows) - MAX_ROWS

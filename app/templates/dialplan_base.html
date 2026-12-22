@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Dial Plan Explorer &mdash; {{ customer_name }}</title>
+<style>
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; margin: 0; color: #1a1a2e; background: #f7f9fc; }
+  header.topbar { background: #0d3b72; color: #fff; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
+  header.topbar a.back { color: #cfe0f7; text-decoration: none; font-size: 13px; }
+  header.topbar h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  nav.subnav { background: #fff; border-bottom: 1px solid #dde3ed; padding: 0 20px; display: flex; gap: 4px; }
+  nav.subnav a { padding: 10px 14px; text-decoration: none; color: #2c3e6b; font-size: 13px; border-bottom: 3px solid transparent; }
+  nav.subnav a.active { border-bottom-color: #0d6efd; color: #0d3b72; font-weight: 600; }
+  main { padding: 20px; max-width: 1200px; margin: 0 auto; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 12px; }
+  th, td { border: 1px solid #dde3ed; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #0d3b72; color: #fff; position: sticky; top: 0; }
+  tr:nth-child(even) td { background: #f0f5fc; }
+  .muted { color: #6b7a99; font-style: italic; }
+  .pill { display: inline-block; background: #e8f0fe; color: #0d3b72; border-radius: 10px; padding: 1px 8px; font-size: 11px; margin: 1px; }
+  .warn-banner { background: #fff8e1; border: 1px solid #e0c35a; color: #6b5300; padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; font-size: 13px; }
+  .card { background: #fff; border: 1px solid #dde3ed; border-radius: 6px; padding: 14px; margin-bottom: 14px; }
+  input[type=text] { padding: 6px 10px; font-size: 13px; border: 1px solid #ccc; border-radius: 4px; width: 320px; }
+  select { padding: 6px 10px; font-size: 13px; }
+  button { background: #0d6efd; color: #fff; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+  .hop { border-left: 3px solid #0d6efd; padding: 8px 12px; margin-bottom: 8px; background: #fff; }
+  .hop.terminal { border-left-color: #1e9e58; }
+  .hop.nomatch { border-left-color: #c0392b; }
+  code { background: #eef2f8; padding: 1px 5px; border-radius: 3px; }
+  details > summary { cursor: pointer; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="back" href="/preview/{{ job_id }}">&larr; Back to As-Built Preview</a>
+  <h1>Dial Plan Explorer &mdash; {{ customer_name }}</h1>
+</header>
+<nav class="subnav">
+  <a href="/dialplan/{{ job_id }}/css" class="{{ 'active' if active=='css' else '' }}">CSS / Permissions</a>
+  <a href="/dialplan/{{ job_id }}/dns" class="{{ 'active' if active=='dns' else '' }}">Directory Numbers</a>
+  <a href="/dialplan/{{ job_id }}/patterns" class="{{ 'active' if active=='patterns' else '' }}">Route / Translation / Hunt</a>
+  <a href="/dialplan/{{ job_id }}/trace" class="{{ 'active' if active=='trace' else '' }}">Call Trace Simulator</a>
+</nav>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

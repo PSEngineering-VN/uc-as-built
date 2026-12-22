@@ -1,0 +1,28 @@
+{% extends "dialplan_base.html" %}
+{% block content %}
+<p class="muted">A Calling Search Space (CSS) is an ordered list of partitions &mdash; this IS Cisco's calling-permissions model.
+The partition order shown below is the CSS's own column order, which is also the tie-breaking priority order
+when more than one pattern in different partitions could match the same dialed digits.</p>
+
+{% if highlight_partition %}
+<div class="card">
+  <strong>CSS that include partition <code>{{ highlight_partition }}</code>:</strong><br>
+  {% for name in including_css %}<span class="pill">{{ name }}</span>{% else %}<span class="muted">none</span>{% endfor %}
+</div>
+{% endif %}
+
+<table>
+<tr><th>CSS Name</th><th>Description</th><th>Partitions (priority order)</th></tr>
+{% for name, c in css.items() %}
+<tr>
+  <td>{{ name }}</td>
+  <td>{{ c.description }}</td>
+  <td>
+    {% for p in c.partitions %}
+    <a href="/dialplan/{{ job_id }}/css?highlight={{ p }}" class="pill" title="{{ partitions.get(p, {}).get('description','') }}">{{ loop.index }}. {{ p }}</a>
+    {% else %}<span class="muted">(no partitions)</span>{% endfor %}
+  </td>
+</tr>
+{% endfor %}
+</table>
+{% endblock %}

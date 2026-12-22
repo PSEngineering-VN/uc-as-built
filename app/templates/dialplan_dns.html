@@ -1,0 +1,34 @@
+{% extends "dialplan_base.html" %}
+{% block content %}
+<p class="muted">Search is plain substring match against DN or description. {{ dns|length }} directory numbers total.</p>
+<input type="text" id="search" placeholder="Search DN or description..." oninput="filterRows()">
+<table id="dntable">
+<tr><th>DN</th><th>Partition</th><th>CSS</th><th>Description</th><th>External Mask</th><th>Forwarding Summary</th></tr>
+{% for rec in dns %}
+<tr>
+  <td>{{ rec.dn }}</td>
+  <td>{{ rec.partition }}</td>
+  <td>{{ rec.css }}</td>
+  <td>{{ rec.description }}</td>
+  <td>{{ rec.external_mask or '' }}</td>
+  <td>
+    {% if rec.forwarding %}
+      {% for f in rec.forwarding %}
+        <div>{{ f.case }}: {% if f.to_voicemail %}Voicemail{% elif f.destination %}{{ f.destination }}{% if f.css %} (CSS {{ f.css }}){% endif %}{% else %}<span class="muted">not set</span>{% endif %}</div>
+      {% endfor %}
+    {% else %}<span class="muted">none configured</span>{% endif %}
+  </td>
+</tr>
+{% endfor %}
+</table>
+<script>
+function filterRows() {
+  const q = document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('#dntable tr').forEach((row, i) => {
+    if (i === 0) return;
+    const text = row.innerText.toLowerCase();
+    row.style.display = text.includes(q) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "dialplan_base.html" %}
+{% block content %}
+{% if excluded['@ macro pattern'] or excluded['!/? repetition operator'] %}
+<div class="warn-banner">
+  Not modeled by the call-trace simulator (shown here for completeness, but excluded from matching):
+  {{ excluded['@ macro pattern'] }} pattern(s) use the <code>@</code> macro,
+  {{ excluded['!/? repetition operator'] }} pattern(s) use <code>!</code>/<code>?</code> repetition operators.
+  Route filters, time-schedule-based partition activation, and MLPP precedence are also not modeled anywhere in this view.
+</div>
+{% endif %}
+
+<h3>Route Patterns ({{ route_patterns|length }})</h3>
+<table>
+<tr><th>Pattern</th><th>Partition</th><th>Manipulation</th><th>Destination Chain</th></tr>
+{% for rp in route_patterns %}
+<tr>
+  <td><code>{{ rp.pattern }}</code>{% if rp._info.skip_reason %}<br><span class="muted">excluded: {{ rp._info.skip_reason }}</span>{% endif %}</td>
+  <td>{{ rp.partition }}</td>
+  <td>{% for s in manipulations[loop.index0] %}<div>{{ s }}</div>{% else %}<span class="muted">none</span>{% endfor %}</td>
+  <td>
+    Route List <strong>{{ rp.route_list }}</strong>{% if not rl_chains[loop.index0].found %} <span class="muted">(not found in export)</span>{% endif %}
+    {% for g in rl_chains[loop.index0].groups %}
+      &rarr; Route Group <strong>{{ g.route_group }}</strong>{% if not g.found %} <span class="muted">(not found)</span>{% endif %}
+      {% for d in g.devices %}
+        &rarr; {{ d.resolved.type }} <strong>{{ d.resolved.name }}</strong>{% if not d.resolved.found %} <span class="muted">(unresolved)</span>{% endif %}
+      {% endfor %}
+      <br>
+    {% endfor %}
+  </td>
+</tr>
+{% endfor %}
+</table>
+
+<h3 style="margin-top:28px;">Translation Patterns ({{ translation_patterns|length }})</h3>
+<table>
+<tr><th>Pattern</th><th>Partition</th><th>Manipulation</th><th>Post-translation CSS</th></tr>
+{% for tp in translation_patterns %}
+<tr>
+  <td><code>{{ tp.pattern }}</code>{% if tp._info.skip_reason %}<br><span class="muted">excluded: {{ tp._info.skip_reason }}</span>{% endif %}</td>
+  <td>{{ tp.partition }}</td>
+  <td>{% for s in tp_manipulations[loop.index0] %}<div>{{ s }}</div>{% else %}<span class="muted">none</span>{% endfor %}</td>
+  <td>{{ tp.css_after or '(same CSS)' }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h3 style="margin-top:28px;">Hunt Pilots ({{ hunt_pilots|length }})</h3>
+<table>
+<tr><th>Pilot</th><th>Partition</th><th>Manipulation</th><th>Hunt List &rarr; Line Group(s) &rarr; Members (ring order)</th></tr>
+{% for hp in hunt_pilots %}
+<tr>
+  <td><code>{{ hp.pattern }}</code>{% if hp._info.skip_reason %}<br><span class="muted">excluded: {{ hp._info.skip_reason }}</span>{% endif %}</td>
+  <td>{{ hp.partition }}</td>
+  <td>{% for s in hp_manipulations[loop.index0] %}<div>{{ s }}</div>{% else %}<span class="muted">none</span>{% endfor %}</td>
+  <td>
+    {{ hp.hunt_list }}{% if not hl_chains[loop.index0].found %} <span class="muted">(not found)</span>{% endif %}
+    {% for lg in hl_chains[loop.index0].line_groups %}
+      <div>&rarr; {{ lg.name }}{% if not lg.found %} <span class="muted">(not found)</span>{% endif %}:
+      {% for m in lg.members %}<span class="pill" title="partition {{ m.partition }}">{{ m.dn }}{% if not m.dn_found %} ?{% endif %}</span>{% endfor %}
+      </div>
+    {% endfor %}
+  </td>
+</tr>
+{% endfor %}
+</table>
+{% endblock %}

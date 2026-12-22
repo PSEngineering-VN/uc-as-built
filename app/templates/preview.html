@@ -31,6 +31,7 @@ button { background: #004080; color: white; border: none; padding: 8px 16px; bor
   <form action="/generate/{{ job_id }}" method="post" style="display:inline">
     <button type="submit">Generate PDF</button>
   </form>
+  <a href="/dialplan/{{ job_id }}" style="margin-left:12px; color:#fff; background:#1e5fb5; padding:8px 16px; border-radius:4px; text-decoration:none;">Dial Plan Explorer</a>
   <span style="margin-left:16px;">As-Built Preview &mdash; {{ customer_name }}</span>
 </header>
 <main id="content">

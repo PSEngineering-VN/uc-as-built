@@ -1,0 +1,76 @@
+{% extends "dialplan_base.html" %}
+{% block content %}
+<div class="card">
+<form method="post" action="/dialplan/{{ job_id }}/trace">
+  <label>Starting Calling Search Space:</label><br>
+  <select name="css_name">
+    {% for name in css_names %}
+    <option value="{{ name }}" {% if name==selected_css %}selected{% endif %}>{{ name }}</option>
+    {% endfor %}
+  </select>
+  <br><br>
+  <label>Dialed digits:</label><br>
+  <input type="text" name="digits" value="{{ dialed_digits or '' }}" placeholder="e.g. 911">
+  <br><br>
+  <button type="submit">Trace Call</button>
+</form>
+</div>
+
+<div class="warn-banner">
+  Simplifications: <code>@</code> macro patterns and <code>!</code>/<code>?</code> repetition-operator patterns are excluded from
+  matching entirely ({{ excluded['@ macro pattern'] }} and {{ excluded['!/? repetition operator'] }} such patterns exist in this export, respectively).
+  Route filters, time-schedule-based partition activation, and MLPP precedence are not evaluated. Ranking among matches: more
+  literal (non-wildcard) digits wins; ties are broken by the matching partition's position in the chosen CSS.
+</div>
+
+{% if result %}
+<h3>Trace: dialed <code>{{ result.dialed_digits }}</code> from CSS <code>{{ result.starting_css }}</code></h3>
+{% for step in result.trace %}
+  <div class="hop {% if step.get('terminates_at_dn') %}terminal{% elif not step.get('matched') %}nomatch{% endif %}">
+    <strong>Hop {{ step.hop }}</strong> &mdash; CSS <code>{{ step.css }}</code>, digits <code>{{ step.digits }}</code>
+    {% if step.get('error') %}
+      <div>Error: {{ step.error }}</div>
+    {% elif not step.get('matched') %}
+      <div>{{ step.get('stop_reason') or step.get('message') }}</div>
+    {% else %}
+      <div>Matched <strong>{{ step.kind }}</strong> <code>{{ step.pattern }}</code> in partition <strong>{{ step.partition }}</strong></div>
+      {% if step.manipulation %}
+        <div>{% for s in step.manipulation %}<div>&bull; {{ s }}</div>{% endfor %}</div>
+      {% endif %}
+      {% if step.get('result_digits') %}<div>Resulting digits: <code>{{ step.result_digits }}</code></div>{% endif %}
+
+      {% if step.kind == 'Route Pattern' %}
+        <div style="margin-top:6px;">Outbound chain: Route List <strong>{{ step.route_list.name }}</strong>{% if not step.route_list.found %} <span class="muted">(not found)</span>{% endif %}
+        {% for g in step.route_list.groups %}
+          &rarr; Route Group <strong>{{ g.route_group }}</strong>{% if not g.found %} <span class="muted">(not found)</span>{% endif %}
+          {% if g.manipulation %}<div class="muted">{% for s in g.manipulation %}{{ s }}. {% endfor %}</div>{% endif %}
+          {% for d in g.devices %}
+            <div>&rarr; {{ d.resolved.type }} <strong>{{ d.resolved.name }}</strong>{% if not d.resolved.found %} <span class="muted">(unresolved)</span>{% endif %}</div>
+          {% endfor %}
+        {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if step.kind == 'Hunt Pilot' %}
+        <div style="margin-top:6px;">Hunt List <strong>{{ step.hunt_list.name }}</strong>{% if not step.hunt_list.found %} <span class="muted">(not found)</span>{% endif %}
+        {% for lg in step.hunt_list.line_groups %}
+          <div>&rarr; Line Group <strong>{{ lg.name }}</strong>{% if not lg.found %} <span class="muted">(not found)</span>{% endif %}:
+          {% for m in lg.members %}<span class="pill">{{ loop.index }}. {{ m.dn }}{% if not m.dn_found %} ?{% endif %}</span>{% endfor %}
+          </div>
+        {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if step.get('terminates_at_dn') %}
+        <div style="margin-top:6px;">Terminates internally at DN <strong>{{ step.terminates_at_dn }}</strong> (line CSS: {{ step.dn_css or 'none' }})
+        {% if step.owning_devices %} &mdash; owned by device(s): {% for d in step.owning_devices %}<span class="pill">{{ d }}</span>{% endfor %}{% endif %}
+        </div>
+        {% if step.forwarding %}
+          <div class="muted">Forwarding destinations (if busy/no-answer): {% for f in step.forwarding %}{{ f.case }}&rarr;{% if f.to_voicemail %}VM{% elif f.destination %}{{ f.destination }}{% else %}not set{% endif %}; {% endfor %}</div>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  </div>
+{% endfor %}
+{% endif %}
+{% endblock %}

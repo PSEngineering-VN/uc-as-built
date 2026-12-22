@@ -6,10 +6,14 @@
 </head>
 <body>
   <div class="cover-page">
+    <div class="cover-eyebrow">Prepared by Verinext — Collaboration Practice</div>
     <h1>Cisco UCM As-Built Documentation</h1>
-    <div class="meta">Customer: {{ customer_name }}</div>
-    <div class="meta">Prepared by: {{ engineer_name }}</div>
-    <div class="meta">Generated: {{ generated_date }}</div>
+    <div class="cover-sub">Configuration record generated from a full Cisco Unified Communications Manager bulk export.</div>
+    <div class="cover-meta">
+      <div class="row"><span class="label">Customer</span><span class="value">{{ customer_name }}</span></div>
+      <div class="row"><span class="label">Prepared by</span><span class="value">{{ engineer_name }}</span></div>
+      <div class="row"><span class="label">Generated</span><span class="value">{{ generated_date }}</span></div>
+    </div>
   </div>
 
   <div class="toc">
@@ -26,6 +30,7 @@
     </ul>
   </div>
 
+  <div class="content-section">
   {% for chapter in chapters %}
   <h2>{{ loop.index }}. {{ chapter.name }}</h2>
   {% if not chapter.subsections %}
@@ -35,5 +40,6 @@
     {% include "subsection.html" %}
   {% endfor %}
   {% endfor %}
+  </div>
 </body>
 </html>

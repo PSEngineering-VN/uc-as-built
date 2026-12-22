@@ -1,0 +1,56 @@
+{# Shared fragment: renders one subsection's tables. Used by BOTH the live
+   preview pane (fetched standalone) and the full PDF document (included
+   per subsection), so preview and PDF are guaranteed to match. #}
+<div class="subsection" id="sub-{{ sub.title | replace(' ', '-') }}">
+  <h3>{{ sub.title }}</h3>
+
+  {% if device_pool_summary is defined and device_pool_summary and sub.title == "Device Pool" %}
+  <div class="value-add">
+    <p class="value-add-label">Value add: Phone count per Device Pool</p>
+    <table class="data-table summary-table">
+      <thead>
+        <tr><th>Device Pool</th><th># Phones</th><th>Configured in Device Pool list?</th></tr>
+      </thead>
+      <tbody>
+        {% for row in device_pool_summary %}
+        <tr>
+          <td>{{ row.device_pool }}</td>
+          <td>{{ row.phone_count }}</td>
+          <td>{{ "Yes" if row.configured else "No (referenced but not found)" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if not sub.tables %}
+    <p class="none-configured">None configured.</p>
+  {% else %}
+    {% for table in sub.tables %}
+      <h4>{{ table.filename }}</h4>
+      {% if not table.rows %}
+        <p class="none-configured">None configured.</p>
+      {% else %}
+        <table class="data-table">
+          <thead>
+            <tr>{% for h in table.header %}<th>{{ h }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for row in table.rows %}
+            <tr>
+              {% for cell in row %}<td>{{ cell }}</td>{% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% if table.truncated_count %}
+        <p class="truncated-note">... {{ table.truncated_count }} more rows, see export.</p>
+        {% endif %}
+        {% if table.truncated_cols %}
+        <p class="truncated-note">... {{ table.truncated_cols }} more columns, see export.</p>
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+</div>

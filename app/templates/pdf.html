@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>{{ css }}</style>
+</head>
+<body>
+  <div class="cover-page">
+    <h1>Cisco UCM As-Built Documentation</h1>
+    <div class="meta">Customer: {{ customer_name }}</div>
+    <div class="meta">Prepared by: {{ engineer_name }}</div>
+    <div class="meta">Generated: {{ generated_date }}</div>
+  </div>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      {% for chapter in chapters %}
+      <li class="chapter">{{ loop.index }}. {{ chapter.name }}</li>
+      <ul>
+        {% for sub in chapter.subsections %}
+        <li class="subsection">{{ loop.index0 + 1 }}. {{ sub.title }}</li>
+        {% endfor %}
+      </ul>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% for chapter in chapters %}
+  <h2>{{ loop.index }}. {{ chapter.name }}</h2>
+  {% if not chapter.subsections %}
+    <p class="none-configured">None configured.</p>
+  {% endif %}
+  {% for sub in chapter.subsections %}
+    {% include "subsection.html" %}
+  {% endfor %}
+  {% endfor %}
+</body>
+</html>

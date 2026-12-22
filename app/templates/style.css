@@ -1,0 +1,28 @@
+body { font-family: Arial, Helvetica, sans-serif; font-size: 10px; color: #222; }
+h1 { font-size: 22px; }
+h2 { font-size: 16px; margin-top: 24px; border-bottom: 2px solid #333; padding-bottom: 4px; page-break-before: always; }
+h3 { font-size: 13px; margin-top: 16px; color: #004080; }
+h4 { font-size: 10px; margin-top: 8px; color: #555; }
+.data-table { border-collapse: collapse; width: 100%; margin-bottom: 8px; }
+.data-table th, .data-table td {
+  border: 1px solid #ccc;
+  padding: 2px 4px;
+  text-align: left;
+  word-break: break-word;
+  max-width: 120px;
+  overflow-wrap: break-word;
+}
+.data-table th { background: #e8edf3; font-size: 9px; }
+.data-table td { font-size: 8px; }
+.none-configured { font-style: italic; color: #777; }
+.truncated-note { font-style: italic; color: #777; font-size: 8px; }
+.value-add { background: #fff8e1; border: 1px solid #e0c35a; padding: 6px; margin-bottom: 10px; }
+.value-add-label { font-weight: bold; font-size: 9px; margin: 0 0 4px 0; color: #8a6d00; }
+.summary-table { max-width: 400px; }
+.cover-page { text-align: center; padding-top: 220px; page-break-after: always; }
+.cover-page h1 { font-size: 30px; margin-bottom: 40px; }
+.cover-page .meta { font-size: 14px; margin-top: 10px; }
+.toc { page-break-after: always; }
+.toc ul { list-style: none; padding-left: 0; }
+.toc li.chapter { font-weight: bold; margin-top: 10px; }
+.toc li.subsection { margin-left: 20px; font-size: 10px; }

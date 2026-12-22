@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>UC As-Built Generator</title>
+<style>
+body { font-family: Arial, sans-serif; max-width: 480px; margin: 80px auto; }
+label { display: block; margin-top: 14px; font-weight: bold; }
+input[type=text] { width: 100%; padding: 6px; box-sizing: border-box; }
+button { margin-top: 20px; background: #004080; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h2>Cisco UCM As-Built Generator</h2>
+<form action="/upload" method="post" enctype="multipart/form-data">
+  <label>UCM Bulk Export (.tar)</label>
+  <input type="file" name="tar_file" accept=".tar" required>
+  <label>Customer Name</label>
+  <input type="text" name="customer_name" required>
+  <label>Engineer Name</label>
+  <input type="text" name="engineer_name" required>
+  <button type="submit">Upload &amp; Parse</button>
+</form>
+</body>
+</html>
